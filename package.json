@@ -1,0 +1,12 @@
+{
+  "name": "fermi",
+  "version": "1.0.0",
+  "description": "A game for the lost art of Fermi estimation: decompose, calibrate, and reason your way to within an order of magnitude.",
+  "scripts": {
+    "test": "node test.js && node test_units.js && node smoke.js",
+    "start": "python3 server.py",
+    "serve": "python3 server.py"
+  },
+  "license": "MIT",
+  "private": true
+}

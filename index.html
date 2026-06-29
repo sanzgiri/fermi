@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fermi — estimate anything</title>
+    <meta
+      name="description"
+      content="A game for the lost art of Fermi estimation: decompose, calibrate, and reason your way to within an order of magnitude."
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>"
+    />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">🎯</span>
+        <h1>Fermi</h1>
+        <span class="tagline">estimate anything</span>
+      </div>
+      <nav class="modes">
+        <button class="mode-btn active" data-mode="daily">Daily</button>
+        <button class="mode-btn" data-mode="practice">Practice</button>
+        <button class="mode-btn" data-mode="browse">Browse</button>
+        <button class="mode-btn" data-mode="stats">Stats</button>
+      </nav>
+      <div class="streak-badge" id="streakBadge" title="Your current streak">
+        <span id="streakNum">0</span>🔥
+      </div>
+    </header>
+
+    <main id="app">
+      <!-- views are injected here -->
+    </main>
+
+    <!-- The order-of-magnitude calculator lives in a dock that can be -->
+    <!-- toggled from any solving view. -->
+    <button id="calcToggle" class="calc-toggle" title="Order-of-magnitude calculator">
+      🧮
+    </button>
+    <aside id="calcDock" class="calc-dock hidden" aria-label="Calculator">
+      <div class="calc-head">
+        <strong>Order-of-magnitude calculator</strong>
+        <div>
+          <button id="calcLookup" class="icon-btn" title="Reference values">📚</button>
+          <button id="calcClose" class="icon-btn" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <input
+        id="calcInput"
+        class="calc-input"
+        placeholder="e.g. 12 ft to m  ·  3e6 / 24 * 0.05"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <div id="calcResult" class="calc-result">&nbsp;</div>
+      <div class="calc-hint">
+        Math: <code>3e6</code>, <code>3×10^6</code>, <code>5k</code>, <code>2.5M</code>,
+        <code>pi</code>, <code>sqrt()</code>.<br />
+        Units &amp; convert: <code>12 ft to m</code>, <code>3 m^3 in L</code>,
+        <code>100 km/h to m/s</code>, <code>12 ft * 8 ft * 9 ft</code>.
+      </div>
+      <div class="calc-tape" id="calcTape"></div>
+    </aside>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Order matters: data + logic before the app controller. -->
+    <script src="units.js"></script>
+    <script src="references.js"></script>
+    <script src="problems.js"></script>
+    <script src="generator.js"></script>
+    <script src="engine.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
