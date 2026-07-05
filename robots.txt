@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sanzgiri.github.io/fermi/sitemap.xml
+Sitemap: https://fermi-ruby.vercel.app/sitemap.xml
