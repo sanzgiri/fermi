@@ -28,6 +28,34 @@
   let browseFilter = "All";
 
   const $ = (sel, root = document) => root.querySelector(sel);
+
+  // ---- optional LLM problem source (serverless /api/generate) -------------
+  // Static hosts (GitHub Pages) have no /api → this simply fails and callers
+  // fall back to the procedural generator. On Vercel/Netlify it returns a
+  // server-validated problem (factor chain already checked by the function).
+  async function llmProblem(opts = {}) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 12000);
+    try {
+      const r = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          category: opts.category,
+          difficulty: opts.difficulty || 2,
+        }),
+        signal: ctrl.signal,
+      });
+      if (!r.ok) return null; // 429/502/422 etc → caller falls back
+      const p = await r.json();
+      if (!p || p.fallback || !Array.isArray(p.steps)) return null;
+      return p;
+    } catch (_) {
+      return null; // no endpoint / offline / timeout → fall back
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   const app = $("#app");
 
@@ -1092,9 +1120,33 @@
       <div class="view-head">
         <h2>Practice</h2>
         <p>An endless stream of procedurally generated problems. Switch answer modes to train both accuracy and calibration.</p>
+        <button id="freshAI" class="btn-ghost" title="Generate a fresh problem with AI (falls back to procedural if unavailable)">✨ Fresh (AI)</button>
+        <span id="freshAIStatus" class="muted" aria-live="polite"></span>
       </div>
       <div id="problemHost"></div>`;
     mountProblem(p, { showModes: true });
+    const btn = $("#freshAI");
+    if (btn) btn.addEventListener("click", freshFromAI);
+  }
+
+  async function freshFromAI() {
+    const btn = $("#freshAI");
+    const status = $("#freshAIStatus");
+    if (btn) { btn.disabled = true; }
+    if (status) status.textContent = " generating…";
+    const p = await llmProblem({ difficulty: 2 });
+    if (p) {
+      practiceQueue.unshift(p);
+      if (status) status.textContent = "";
+      viewPractice();
+    } else {
+      // graceful fallback: procedural, and tell the user why
+      if (status) status.textContent = " AI unavailable — showing a procedural one.";
+      practiceQueue.unshift(GEN.generateBatch(1)[0]);
+      const host = $("#problemHost");
+      if (host) mountProblem(practiceQueue[0], { showModes: true });
+      if (btn) btn.disabled = false;
+    }
   }
 
   function nextPractice() {

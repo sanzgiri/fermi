@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": null,
+  "outputDirectory": ".",
+  "functions": {
+    "api/generate.js": { "maxDuration": 30 }
+  }
+}
